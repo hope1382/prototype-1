@@ -1,16 +1,16 @@
-// ── Default Cozy Data (Nadia Ishrar) ──
+// ── Default Cozy Data (Nayma Israt) ──
 const DEFAULT_DATA = {
-  name: "Nadia Ishrar",
-  handle: "@nadiaishrar",
+  name: "(+Nayma Israt+)",
+  handle: "@nayma_israt_ilma",
   bio: "lowkey doing my own thing · anime connoisseur · unbothered mind #nonchalant 🖤",
-  status: "independent & chill ✦",
-  avatar: "https://i.imgur.com/0ZCIEQH.jpeg",
+  status: "Eid mubarak 🎉❤️",
+  avatar: "https://i.imgur.com/k9yKgJR.jpeg",
   badge: "⚡",
   tags: "🧠 deep thinker, 🎧 nonchalant, 🎌 anime connoisseur, ⚡ sigma, ☕ unbothered",
-  posts: "248",
-  followers: "12.4k",
-  following: "382",
-  instagram: "https://instagram.com/nadia_israr/",
+  posts: "4",
+  followers: "564",
+  following: "153",
+  instagram: "https://www.instagram.com/nayma_israt_ilma/",
   tiktok: "https://tiktok.com",
   email: "mailto:nishat2625@gmail.com",
   password: "admin123",
@@ -33,11 +33,11 @@ function getData() {
   // Data migration: Force update if resetting to the new nonchalant & sigma theme
   if (
     data.name === "Imane Anys" ||
-    data.badge === "🌸" ||
-    !data.bio ||
-    !data.bio.includes("#nonchalant") ||
-    !data.instagram.includes("nadia_israr") ||
-    !data.avatar.includes("imgur.com")
+    data.name === "Nadia Ishrar" ||
+    !data.name ||
+    !data.name.includes("Nayma") ||
+    !data.instagram.includes("nayma_israt_ilma") ||
+    (data.avatar && data.avatar.includes("nayma_avatar_1779987371114.png"))
   ) {
     data = { ...DEFAULT_DATA };
     saveData(data);
@@ -89,8 +89,8 @@ function applyData(data) {
   document.title = `${data.name} | Creator Profile`;
   document.getElementById("profile-display-name").textContent = data.name;
 
-  // Set logo to first word of her name
-  const firstWord = data.name.trim().split(" ")[0] || "Nadia";
+  // Set logo to first word of her name (ignoring special symbols)
+  const firstWord = (data.name.match(/[a-zA-Z]+/)?.[0]) || "Nayma";
   document.getElementById("logo-name").textContent = firstWord;
 
   // Bio & stats
@@ -945,7 +945,7 @@ function initNameEasterEgg() {
 
     if (typedChars.includes("sing")) {
       typedChars = "";
-      showSecretToast("🎧 Nadia's current frequency: aesthetic lo-fi and deep midnight phonk 🎵");
+      showSecretToast("🎧 Nayma's current frequency: aesthetic lo-fi and deep midnight phonk 🎵");
     }
   });
 }
