@@ -1913,12 +1913,12 @@ body {
   background: linear-gradient(
     to bottom,
     transparent,
-    rgba(118, 111, 172, 0.08) 50%,
+    rgba(118, 111, 172, 0.12) 50%,
     transparent
   );
   pointer-events: none;
   z-index: 9992;
-  animation: scanlineSweep 8s linear infinite;
+  animation: scanlineSweep 2.5s cubic-bezier(0.25, 1, 0.5, 1) 1 forwards;
 }
 
 @keyframes scanlineSweep {
@@ -1926,7 +1926,7 @@ body {
     transform: translateY(-120px);
   }
   100% {
-    transform: translateY(100vh);
+    transform: translateY(110vh);
   }
 }
 
