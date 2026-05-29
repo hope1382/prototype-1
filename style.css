@@ -8,17 +8,25 @@
 }
 
 :root {
+  /* Exactly 2 primary accent colors representing dark cyberpunk / sigma aesthetic */
+  --accent-primary: #766fac;
+  --accent-primary-rgb: 118, 111, 172;
+  --accent-secondary: #98b9c4;
+  --accent-secondary-rgb: 152, 185, 196;
+
   /* Poki Color Palette - Transitioned to Nonchalant & Sigma Girl Style (Titanium, Slate, Icy Lavender, Gold Brass) */
   --poki-black: #08060e;
   --poki-dark: #121019;
   --poki-dark-gray: #1b172a;
-  --poki-pink: #d5cee3;
-  --poki-pink-rgb: 213, 206, 227;
-  --poki-lilac: #766fac;
-  --poki-lilac-rgb: 118, 111, 172;
-  --poki-aqua: #98b9c4;
-  --poki-aqua-rgb: 152, 185, 196;
-  --poki-peach: #d3bea2;
+  
+  /* Alias former accent fields to the 2 strict system accents */
+  --poki-pink: var(--accent-primary);
+  --poki-pink-rgb: var(--accent-primary-rgb);
+  --poki-lilac: var(--accent-primary);
+  --poki-lilac-rgb: var(--accent-primary-rgb);
+  --poki-aqua: var(--accent-secondary);
+  --poki-aqua-rgb: var(--accent-secondary-rgb);
+  --poki-peach: var(--accent-secondary);
   --poki-cream: #f6f5f9;
 
   /* Glassmorphism Variables */
@@ -308,7 +316,7 @@ body {
 }
 
 .hero-title {
-  font-size: 52px;
+  font-size: clamp(1.8rem, 6vw, 3.5rem);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -1px;
@@ -624,6 +632,38 @@ body {
   z-index: 1;
   background: var(--poki-dark);
   padding: 6px;
+  overflow: hidden; /* Clips the rotating pseudo-element to stay circular */
+}
+
+/* High-performance rotating gradient border */
+.halo-avatar-wrapper::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    from 0deg,
+    var(--poki-pink) 0%,
+    var(--poki-lilac) 25%,
+    var(--poki-aqua) 50%,
+    var(--poki-peach) 75%,
+    var(--poki-pink) 100%
+  );
+  animation: borderRotate 6s linear infinite;
+  z-index: -1;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+@keyframes borderRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 .halo-avatar {
   width: 100%;
@@ -757,7 +797,7 @@ body {
 }
 
 .about-card h3 {
-  font-size: 19px;
+  font-size: clamp(1.1rem, 4.5vw, 1.35rem);
   font-weight: 700;
   color: var(--text-light);
   margin-bottom: 18px;
@@ -1071,7 +1111,7 @@ body {
 }
 
 .modal-header h2 {
-  font-size: 20px;
+  font-size: clamp(1.15rem, 5vw, 1.45rem);
   font-weight: 700;
   color: var(--text-light);
   background: linear-gradient(
@@ -1503,7 +1543,7 @@ body {
 }
 
 .contact-header h2 {
-  font-size: 32px;
+  font-size: clamp(1.5rem, 5.5vw, 2.2rem);
   font-weight: 800;
   margin-bottom: 12px;
   background: linear-gradient(135deg, var(--poki-pink), var(--poki-lilac));
@@ -1538,14 +1578,21 @@ body {
   font-weight: 700;
 }
 
-.info-value {
+.info-value, button.info-value {
   font-size: 18px;
   color: var(--text-light);
   text-decoration: none;
-  transition: color 0.25s;
+  transition: color 0.25s, transform 0.25s;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  font-family: inherit;
+  font-weight: inherit;
+  cursor: pointer;
 }
 
-.info-value:hover {
+.info-value:hover, button.info-value:hover {
   color: var(--poki-pink);
 }
 
@@ -2082,4 +2129,109 @@ body {
 .about-card:hover, .stats-card:hover {
   outline: 1px solid rgba(118, 111, 172, 0.35);
   box-shadow: 0 10px 40px rgba(118, 111, 172, 0.08), 0 0 25px rgba(118, 111, 172, 0.05);
+}
+
+/* --- Section Layout Grids & Responsiveness --- */
+.anime-grid, .tools-list {
+  display: grid !important;
+  gap: 16px !important;
+}
+
+@media (max-width: 599px) {
+  .anime-grid, .tools-list {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .anime-grid, .tools-list {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .anime-grid, .tools-list {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+/* --- Hero Section Mobile Centering --- */
+@media (max-width: 768px) {
+  .hero-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+  .hero-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .halo-container, .halo-avatar-wrapper {
+    margin: 0 auto !important;
+    max-width: 260px !important;
+    width: 100% !important;
+  }
+}
+
+/* --- Tech Terminal Mobile Scroll-Safety --- */
+@media (max-width: 768px) {
+  .tech-terminal-box {
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .tech-terminal-body {
+    overflow-x: auto !important;
+    font-size: clamp(10px, 2.5vw, 13px) !important;
+    max-width: 100% !important;
+  }
+}
+
+/* --- Accessible Interactive Tap Targets --- */
+a, button, .btn-glow, .social-icon-btn, .tab-btn, .modal-close {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-delay: -1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    background-attachment: scroll !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* --- Scroll Reveal Hardware-Accelerated Animations --- */
+.reveal-on-scroll {
+  transform: translateY(30px) scale(0.96);
+  opacity: 0;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-on-scroll.revealed {
+  transform: translateY(0) scale(1) !important;
+  opacity: 1 !important;
+}
+
+/* --- Dot Grid Layer (Desktop Parallax) --- */
+.dot-grid-layer {
+  position: fixed;
+  top: -10%;
+  left: -10%;
+  width: 120vw;
+  height: 120vh;
+  z-index: -2;
+  background-image: radial-gradient(rgba(213, 206, 227, 0.08) 1.5px, transparent 1.5px);
+  background-size: 32px 32px;
+  pointer-events: none;
+  opacity: 0.8;
+  will-change: transform;
 }

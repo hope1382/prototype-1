@@ -221,6 +221,53 @@ function closeAdmin() {
   document.getElementById("admin-modal").classList.remove("open");
 }
 
+function copyEmailToClipboard() {
+  const emailText = "naymaisrat2416@gmail.com";
+  
+  const finishFeedback = (success) => {
+    const btn = document.getElementById("copy-email-btn");
+    if (!btn) return;
+    if (success) {
+      btn.innerHTML = `Copied! ✓`;
+      btn.style.color = "var(--poki-aqua)";
+    } else {
+      btn.innerHTML = `Failed to copy ❌`;
+      btn.style.color = "var(--poki-pink)";
+    }
+    setTimeout(() => {
+      btn.innerHTML = `naymaisrat2416@gmail.com`;
+      btn.style.color = "";
+    }, 2000);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(emailText)
+      .then(() => finishFeedback(true))
+      .catch(() => fallbackCopy(emailText, finishFeedback));
+  } else {
+    fallbackCopy(emailText, finishFeedback);
+  }
+}
+
+function fallbackCopy(text, callback) {
+  const textArea = document.createElement("textarea");
+  textArea.value = text;
+  textArea.style.position = "fixed";
+  textArea.style.top = "0";
+  textArea.style.left = "0";
+  textArea.style.opacity = "0";
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+  try {
+    const successful = document.execCommand("copy");
+    callback(successful);
+  } catch (err) {
+    callback(false);
+  }
+  document.body.removeChild(textArea);
+}
+
 function checkPassword() {
   const data = getData();
   const input = document.getElementById("admin-password").value;
