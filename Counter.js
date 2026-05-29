@@ -1,7 +1,7 @@
 /**
  * Counter.js
- * High-performance Vanilla JavaScript port of the React Bits <Counter /> Component.
- * Animates number digits with custom spring easing curves and supports IntersectionObserver trigger on scroll.
+ * Hardware-accelerated and accessible number animator.
+ * Uses IntersectionObserver, requestAnimationFrame, and easeOutQuad (1200ms duration) with a counted ref shield.
  */
 
 class Counter {
@@ -12,142 +12,50 @@ class Counter {
     this.options = {
       value: options.value !== undefined ? options.value : 0,
       fontSize: options.fontSize || 24,
-      padding: options.padding || 0,
-      gap: options.gap !== undefined ? options.gap : 2,
       textColor: options.textColor || "inherit",
       fontWeight: options.fontWeight || "bold",
-      gradientHeight: options.gradientHeight !== undefined ? options.gradientHeight : 8,
-      gradientFrom: options.gradientFrom || "rgba(27, 23, 42, 0.45)", // Default matching glass-card background
       suffix: options.suffix || "",
+      duration: options.duration || 1200,
       triggerOnScroll: options.triggerOnScroll !== undefined ? options.triggerOnScroll : true,
       ...options
     };
 
-    this.height = this.options.fontSize + this.options.padding;
-    this.places = this.options.places || this.detectPlaces(this.options.value);
-
+    this.hasCounted = false; // counted ref shield to prevent infinite recalculation loops
+    this.currentValue = 0;
+    this.animationFrameId = null;
     this.init();
   }
 
-  detectPlaces(val) {
-    const str = val.toString();
-    const hasDot = str.indexOf('.') !== -1;
-    const parts = str.split('.');
-    
-    const integerPart = parts[0];
-    const decimalPart = parts[1] || '';
-
-    const places = [];
-    // Integer positions: higher power to lower power (e.g. 10, 1)
-    for (let i = 0; i < integerPart.length; i++) {
-      places.push(Math.pow(10, integerPart.length - i - 1));
-    }
-    
-    if (hasDot) {
-      places.push('.');
-      // Decimal positions: tenths, hundredths (e.g. 0.1, 0.01)
-      for (let i = 0; i < decimalPart.length; i++) {
-        places.push(Math.pow(10, -(i + 1)));
-      }
-    }
-    return places;
-  }
-
   init() {
-    // Clear and prepare container
     this.container.innerHTML = "";
     this.container.classList.add("counter-container");
     this.container.style.fontSize = `${this.options.fontSize}px`;
     this.container.style.color = this.options.textColor;
     this.container.style.fontWeight = this.options.fontWeight;
-    this.container.style.height = `${this.height}px`;
     this.container.style.display = "inline-flex";
     this.container.style.alignItems = "center";
+    this.container.style.lineHeight = "1";
 
-    // Setup track wrapper
-    this.counterEl = document.createElement("span");
-    this.counterEl.className = "counter-counter";
-    this.counterEl.style.gap = `${this.options.gap}px`;
-    this.counterEl.style.height = `${this.height}px`;
+    // Value segment
+    this.valueEl = document.createElement("span");
+    this.valueEl.className = "counter-value";
+    this.valueEl.style.willChange = "transform, opacity";
+    this.valueEl.textContent = "0";
+    this.container.appendChild(this.valueEl);
 
-    this.digitElements = [];
-
-    this.places.forEach(place => {
-      const digitCol = document.createElement("span");
-      digitCol.className = "counter-digit";
-      digitCol.style.height = `${this.height}px`;
-      
-      if (place === '.') {
-        const dotSpan = document.createElement("span");
-        dotSpan.className = "counter-separator";
-        dotSpan.textContent = ".";
-        dotSpan.style.display = "inline-block";
-        dotSpan.style.height = `${this.height}px`;
-        dotSpan.style.lineHeight = `${this.height}px`;
-        digitCol.appendChild(dotSpan);
-        digitCol.style.width = "fit-content";
-      } else {
-        const track = document.createElement("span");
-        track.className = "counter-track";
-        
-        // Custom nonchalant spring effect: smooth fast drag with a minor deceleration bounce
-        track.style.transition = "transform 1.8s cubic-bezier(0.19, 1, 0.22, 1)";
-        track.style.height = `${this.height * 10}px`;
-        track.style.display = "flex";
-        track.style.flexDirection = "column";
-        
-        for (let i = 0; i < 10; i++) {
-          const numberEl = document.createElement("span");
-          numberEl.className = "counter-number";
-          numberEl.style.height = `${this.height}px`;
-          numberEl.style.lineHeight = `${this.height}px`;
-          numberEl.textContent = i;
-          track.appendChild(numberEl);
-        }
-        digitCol.appendChild(track);
-        this.digitElements.push({ place, track });
-      }
-      this.counterEl.appendChild(digitCol);
-    });
-
-    this.container.appendChild(this.counterEl);
-
-    // Append custom suffix if provided (e.g. "k")
+    // Suffix segment (e.g. 'k' or 'M')
     if (this.options.suffix) {
-      const suffixEl = document.createElement("span");
-      suffixEl.className = "counter-suffix";
-      suffixEl.textContent = this.options.suffix;
-      suffixEl.style.height = `${this.height}px`;
-      suffixEl.style.lineHeight = `${this.height}px`;
-      suffixEl.style.marginLeft = "2px";
-      this.container.appendChild(suffixEl);
+      this.suffixEl = document.createElement("span");
+      this.suffixEl.className = "counter-suffix";
+      this.suffixEl.textContent = this.options.suffix;
+      this.suffixEl.style.marginLeft = "2px";
+      this.container.appendChild(this.suffixEl);
     }
-
-    // Append gradient overlay container
-    const gradContainer = document.createElement("span");
-    gradContainer.className = "gradient-container";
-    
-    const topGrad = document.createElement("span");
-    topGrad.className = "top-gradient";
-    topGrad.style.height = `${this.options.gradientHeight}px`;
-    topGrad.style.background = `linear-gradient(to bottom, ${this.options.gradientFrom}, transparent)`;
-
-    const bottomGrad = document.createElement("span");
-    bottomGrad.className = "bottom-gradient";
-    bottomGrad.style.height = `${this.options.gradientHeight}px`;
-    bottomGrad.style.background = `linear-gradient(to top, ${this.options.gradientFrom}, transparent)`;
-
-    gradContainer.appendChild(topGrad);
-    gradContainer.appendChild(bottomGrad);
-    this.container.appendChild(gradContainer);
-
-    // Initial position at 0
-    this.updatePosition(0);
 
     if (this.options.triggerOnScroll) {
       this.setupIntersectionObserver();
     } else {
-      setTimeout(() => this.updatePosition(this.options.value), 200);
+      this.startCountAnimation();
     }
   }
 
@@ -155,33 +63,79 @@ class Counter {
     this.observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          // Trigger nonchalant slide animation
-          this.updatePosition(this.options.value);
+          if (!this.hasCounted) {
+            this.startCountAnimation();
+            this.hasCounted = true; // Set counted ref true
+          }
         } else {
-          // Reset to 0 when scrolled away, enabling replay
-          this.updatePosition(0);
+          // Reset counted state to enable animation replay when entering viewport subsequent times
+          this.hasCounted = false;
+          this.currentValue = 0;
+          this.valueEl.textContent = "0";
+          if (this.animationFrameId) {
+            cancelAnimationFrame(this.animationFrameId);
+            this.animationFrameId = null;
+          }
         }
       });
-    }, { threshold: 0.1 });
+    }, { threshold: 0.15 });
+
     this.observer.observe(this.container);
   }
 
-  updatePosition(targetVal) {
-    this.digitElements.forEach(({ place, track }) => {
-      // Extract exact single digit matching this base place value
-      const scaled = targetVal / place;
-      const digitValue = Math.floor(Math.round(scaled * 1000000) / 1000000) % 10;
-      const boundedDigit = Math.max(0, Math.min(9, Math.abs(digitValue)));
+  startCountAnimation() {
+    const startValue = 0;
+    const targetValue = parseFloat(this.options.value);
+    const duration = this.options.duration;
+    let startTime = null;
+
+    const easeOutQuad = (t) => t * (2 - t);
+
+    const animate = (currentTime) => {
+      if (!startTime) startTime = currentTime;
+      const elapsedTime = currentTime - startTime;
+      const progress = Math.min(elapsedTime / duration, 1);
       
-      const yOffset = -boundedDigit * this.height;
-      track.style.transform = `translateY(${yOffset}px)`;
-    });
+      const easedProgress = easeOutQuad(progress);
+      this.currentValue = startValue + easedProgress * (targetValue - startValue);
+
+      const decimals = this.options.value.toString().indexOf('.') !== -1 ? 1 : 0;
+      this.valueEl.textContent = this.formatNumber(this.currentValue, decimals);
+
+      if (progress < 1) {
+        this.animationFrameId = requestAnimationFrame(animate);
+      } else {
+        this.valueEl.textContent = this.formatNumber(targetValue, decimals);
+        this.valueEl.style.willChange = "auto"; // release hardware resource
+      }
+    };
+
+    this.animationFrameId = requestAnimationFrame(animate);
+  }
+
+  formatNumber(val, decimals) {
+    // Built-in support for scaling standard large numbers with K/M formatting if required
+    if (val >= 1000000) {
+      return (val / 1000000).toFixed(decimals || 1) + "M";
+    } else if (val >= 1000) {
+      return (val / 1000).toFixed(decimals || 1) + "K";
+    }
+    
+    // Check if we already have decimals, format float nicely
+    if (decimals > 0) {
+      return val.toFixed(decimals);
+    }
+    return Math.floor(val).toString();
   }
 
   destroy() {
     if (this.observer) {
       this.observer.disconnect();
       this.observer = null;
+    }
+    if (this.animationFrameId) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
     }
   }
 }

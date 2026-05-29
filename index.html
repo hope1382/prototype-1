@@ -4,10 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title id="page-title">Nayma Israt | Creator Profile</title>
+    
+    <!-- SEO & Open Graph Meta Tags -->
+    <meta name="description" content="Nayma Israt | lowkey doing my own thing · anime connoisseur · unbothered mind #nonchalant 🖤" />
+    <meta property="og:title" content="Nayma Israt | Profile" />
+    <meta property="og:description" content="lowkey doing my own thing · anime connoisseur · unbothered mind #nonchalant 🖤" />
+    <meta property="og:image" content="/src/assets/images/nayma_profile.jpg" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="Folder.css" />
     <link rel="stylesheet" href="GooeyNav.css" />
     <link rel="stylesheet" href="Counter.css" />
+    <link rel="stylesheet" href="customCursor.css" />
     <!-- Import Outfit and Fira Code for Typewriter -->
     <link
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap"
@@ -23,8 +36,14 @@
     <script src="Folder.js"></script>
     <script src="GooeyNav.js"></script>
     <script src="Counter.js"></script>
+    <script src="typingAnimation.js"></script>
+    <script src="scrollReveal.js"></script>
+    <script src="customCursor.js"></script>
   </head>
   <body>
+    <!-- Premium Desktop Dot Grid Parallax Background Layer -->
+    <div class="dot-grid-layer"></div>
+
     <!-- Background Layers (PixelBlast Interactive Only) -->
     <div id="pixel-blast-bg" class="pixel-blast-container"></div>
 
@@ -214,6 +233,8 @@
                     referrerpolicy="no-referrer"
                     alt=""
                     class="halo-avatar"
+                    width="260"
+                    height="260"
                   />
                   <div class="halo-badge" id="profile-badge">⚡</div>
                 </div>
@@ -228,7 +249,7 @@
             <!-- Left Columns: Anime Corner & Overthinking -->
             <section class="about-cards-col">
               <!-- Cozy Anime Listing Widget -->
-              <div class="about-card anime-card">
+              <div class="about-card anime-card reveal-on-scroll">
                 <h3><span class="card-icon">🎌</span> Anime Connoisseur</h3>
                 <div class="anime-grid">
                   <div class="anime-item">
@@ -266,7 +287,7 @@
               </div>
 
               <!-- New: My Setup / Tools -->
-              <div class="about-card tools-card">
+              <div class="about-card tools-card reveal-on-scroll">
                 <h3><span class="card-icon">💻</span> Creative Setup</h3>
                 <div class="tools-list">
                   <span class="tool-tag">VS Code</span>
@@ -277,7 +298,7 @@
               </div>
 
               <!-- Funny/Relatable Overthinker Widget -->
-              <div class="about-card overthink-card">
+              <div class="about-card overthink-card reveal-on-scroll">
                 <h3>
                   <span class="card-icon">🧠</span> Lowkey Deep Thinker
                 </h3>
@@ -294,7 +315,7 @@
             <!-- Right Columns: Student Life & Kind Heart Traits -->
             <section class="about-details-col">
               <!-- Student details card -->
-              <div class="about-card student-card">
+              <div class="about-card student-card reveal-on-scroll">
                 <h3>
                   <span class="card-icon">🎓</span> Student Life at SLTPSC
                 </h3>
@@ -307,7 +328,7 @@
               </div>
 
               <!-- New: Current Mood / Music -->
-              <div class="about-card music-card">
+              <div class="about-card music-card reveal-on-scroll">
                 <h3><span class="card-icon">🎵</span> On Repeat</h3>
                 <div class="music-player">
                   <div class="music-info">
@@ -324,7 +345,7 @@
               </div>
 
               <!-- Traits details card -->
-              <div class="about-card traits-card">
+              <div class="about-card traits-card reveal-on-scroll">
                 <h3><span class="card-icon">⚡</span> Independent & Sigma Vibe</h3>
                 <p class="student-text">
                   Believer in intense focus, high standard living, and quiet confidence. Maintaining an unbothered and self-sufficient presence in digital spaces where real growth is the priority.
@@ -337,7 +358,7 @@
               </div>
 
               <!-- Interactive Folder: My Qualities ✨ -->
-              <div class="about-card folder-card">
+              <div class="about-card folder-card reveal-on-scroll">
                 <h3><span class="card-icon">📂</span> Core Focus</h3>
                 <p class="folder-card-hint">
                   Click the folder to decrypt what drives my grind... ⚡
@@ -361,8 +382,8 @@
               <div class="contact-info">
                 <div class="info-item">
                   <span class="info-label">Email Me</span>
-                  <a href="mailto:naymaisrat2416@gmail.com" class="info-value"
-                    >naymaisrat2416@gmail.com</a
+                  <button id="copy-email-btn" onclick="copyEmailToClipboard()" class="info-value" title="Click to copy email address"
+                    >naymaisrat2416@gmail.com</button
                   >
                 </div>
                 <div class="info-item">
