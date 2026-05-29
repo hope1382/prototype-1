@@ -3,7 +3,6 @@ const DEFAULT_DATA = {
   name: "(+Nayma Israt+)",
   handle: "@nayma_israt_ilma",
   bio: "lowkey doing my own thing · anime connoisseur · unbothered mind #nonchalant 🖤",
-  status: "Eid mubarak 🎉❤️",
   avatar: "https://i.imgur.com/k9yKgJR.jpeg",
   badge: "⚡",
   tags: "🧠 deep thinker, 🎧 nonchalant, 🎌 anime connoisseur, ⚡ sigma, ☕ unbothered",
@@ -12,7 +11,7 @@ const DEFAULT_DATA = {
   following: "153",
   instagram: "https://www.instagram.com/nayma_israt_ilma/",
   tiktok: "https://tiktok.com",
-  email: "mailto:nishat2625@gmail.com",
+  email: "mailto:naymaisrat2416@gmail.com",
   password: "admin123",
 };
 
@@ -95,7 +94,6 @@ function applyData(data) {
 
   // Bio & stats
   document.getElementById("profile-bio").textContent = data.bio;
-  document.getElementById("profile-status").textContent = data.status;
   document.getElementById("profile-avatar").src = data.avatar;
   document.getElementById("profile-badge").textContent = data.badge;
 
@@ -239,7 +237,6 @@ function loadFormValues(data) {
   document.getElementById("edit-name").value = data.name;
   document.getElementById("edit-handle").value = data.handle;
   document.getElementById("edit-bio").value = data.bio;
-  document.getElementById("edit-status").value = data.status;
   document.getElementById("edit-avatar").value = data.avatar;
   document.getElementById("edit-badge").value = data.badge;
   document.getElementById("edit-tags").value = data.tags;
@@ -261,7 +258,6 @@ function saveChanges() {
     name: document.getElementById("edit-name").value.trim() || data.name,
     handle: document.getElementById("edit-handle").value.trim() || data.handle,
     bio: document.getElementById("edit-bio").value.trim() || data.bio,
-    status: document.getElementById("edit-status").value.trim() || data.status,
     avatar: document.getElementById("edit-avatar").value.trim() || data.avatar,
     badge: document.getElementById("edit-badge").value.trim() || data.badge,
     tags: document.getElementById("edit-tags").value.trim() || data.tags,
@@ -904,7 +900,7 @@ function initSecretShortcut() {
   });
 }
 
-// ── Easter Egg 5: Typing "nadia" anywhere triggers a toast ──
+// ── Easter Egg 5: Typing "nayma" anywhere triggers a toast ──
 let typedChars = "";
 
 function initNameEasterEgg() {
@@ -919,7 +915,7 @@ function initNameEasterEgg() {
       typedChars = typedChars.slice(-10);
     }
 
-    if (typedChars.includes("nadia")) {
+    if (typedChars.includes("nayma")) {
       typedChars = "";
       showSecretToast("⚡ Real recognize real. Staying unbothered! ✦");
 

@@ -62,56 +62,6 @@ body {
   mix-blend-mode: screen; /* Glowing neon blend overlay */
 }
 
-/* ── Smooth Drifting Blobs ── */
-.blob {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(100px);
-  opacity: 0.15;
-  pointer-events: none;
-  z-index: 0;
-  animation: blobDrift 16s ease-in-out infinite alternate;
-}
-.blob-1 {
-  width: 550px;
-  height: 550px;
-  background: var(--poki-pink);
-  top: -200px;
-  left: -150px;
-  animation-delay: 0s;
-}
-.blob-2 {
-  width: 450px;
-  height: 450px;
-  background: var(--poki-lilac);
-  bottom: -150px;
-  right: -100px;
-  animation-delay: -4s;
-}
-.blob-3 {
-  width: 350px;
-  height: 350px;
-  background: var(--poki-aqua);
-  top: 50%;
-  left: 60%;
-  animation-delay: -8s;
-}
-
-@keyframes blobDrift {
-  0% {
-    transform: translate(0, 0) scale(1) rotate(0deg);
-  }
-  33% {
-    transform: translate(80px, -50px) scale(1.2) rotate(10deg);
-  }
-  66% {
-    transform: translate(-40px, 60px) scale(0.9) rotate(-5deg);
-  }
-  100% {
-    transform: translate(0, 0) scale(1) rotate(0deg);
-  }
-}
-
 /* ── Dynamic Rising Particles ── */
 .bg-particles {
   position: fixed;
@@ -543,8 +493,6 @@ body {
   display: flex;
   align-items: center;
   background: var(--glass-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--glass-border);
   border-radius: 20px;
   padding: 18px 24px;
@@ -788,8 +736,6 @@ body {
 /* Glassmorphic About Dashboard Cards */
 .about-card {
   background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(130%);
-  -webkit-backdrop-filter: blur(20px) saturate(130%);
   border: 1.5px solid var(--glass-border);
   border-radius: 24px;
   padding: 26px;
@@ -974,9 +920,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(13, 10, 27, 0.35);
-  backdrop-filter: blur(32px) saturate(180%);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  background: rgba(13, 10, 27, 0.65); /* Made slightly less transparent to keep contrast high */
   border: 1.5px solid rgba(255, 255, 255, 0.08);
   padding: 10px 16px;
   border-radius: 28px;
@@ -1321,14 +1265,13 @@ body {
 }
 
 @media (max-width: 768px) {
-  .blob {
-    opacity: 0.5;
-  }
   .beams-bg-canvas,
   .plasma-container,
   .bg-particles,
   .pixel-blast-container {
     opacity: 0.6;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -1429,8 +1372,7 @@ body {
 }
 .beams-bg-canvas,
 .plasma-container,
-.bg-particles,
-.blob {
+.bg-particles {
   display: none !important;
 }
 
@@ -1527,8 +1469,6 @@ body {
 
 .contact-card {
   background: var(--glass-bg);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
   border: 1.5px solid var(--glass-border);
   border-radius: 32px;
   padding: 40px;
@@ -1988,8 +1928,6 @@ body {
 .tech-terminal-box {
   margin-top: 30px;
   background: rgba(10, 8, 18, 0.65);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(118, 111, 172, 0.2);
   border-radius: 12px;
   width: 100%;

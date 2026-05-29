@@ -310,15 +310,17 @@ const MAX_CLICKS = 10;
 class PixelBlast {
   constructor(container, options = {}) {
     const THREE = getTHREE();
-    const postprocessing = getPostprocessing();
-    if (!THREE || !postprocessing) {
-      console.warn("PixelBlast: THREE or postprocessing is not loaded yet.", { THREE, postprocessing });
+    if (!THREE) {
+      console.warn("PixelBlast: THREE is not loaded yet.", { THREE });
       return;
     }
     this.container = container;
+    
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
+
     this.options = {
       variant: 'square',
-      pixelSize: 4,
+      pixelSize: isMobile ? 16 : 4,
       color: '#B497CF',
       patternScale: 2,
       patternDensity: 1,
@@ -339,27 +341,43 @@ class PixelBlast {
       ...options
     };
 
+    // Auto-optimize options on mobile
+    if (isMobile) {
+      this.options.liquid = false;
+      this.options.enableRipples = false;
+      this.options.pixelSize = Math.max(this.options.pixelSize, 14);
+    }
+
     this.init();
   }
 
   init() {
     const THREE = getTHREE();
-    const postprocessing = getPostprocessing();
-    if (!THREE || !postprocessing) {
-      console.error("PixelBlast init: Failed to initialize. Missing dependencies.", { THREE, postprocessing });
+    if (!THREE) {
+      console.error("PixelBlast init: Failed to initialize. Missing THREE.");
       return;
     }
+    
+    const postprocessing = getPostprocessing();
+    if ((this.options.liquid || this.options.noiseAmount > 0) && !postprocessing) {
+      console.warn("PixelBlast init: postprocessing library is missing. Disabling post-process effects.");
+      this.options.liquid = false;
+      this.options.noiseAmount = 0;
+    }
+
     this.canvas = document.createElement('canvas');
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
-      antialias: true,
+      antialias: false, // Turn off anti-aliasing on mobile/perf setups for maximum speed
       alpha: true,
       powerPreference: 'high-performance'
     });
     
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
+    this.renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     this.container.appendChild(this.renderer.domElement);
 
     if (this.options.transparent) this.renderer.setClearAlpha(0);
