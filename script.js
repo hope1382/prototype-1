@@ -18,8 +18,8 @@ const DEFAULT_DATA = {
 // Plasma Instance
 let plasmaInstance = null;
 
-// DecryptedText Instance
-let decryptedInstance = null;
+// TextType Instance
+let textTypeInstance = null;
 let currentRoleIndex = 0;
 
 // ── Load data from localStorage or use defaults ──
@@ -48,37 +48,38 @@ function saveData(data) {
   localStorage.setItem("profileData", JSON.stringify(data));
 }
 
-// ── Decrypted Text Engine ──
+// ── TextType Roles Engine ──
 function initDecryptedRoles() {
+  if (typeof TextType === "undefined") return;
   const target = document.getElementById("typewriter-role");
   if (!target) return;
 
   const roles = [
-    "an independent thinker",
+    "lowkey & unbothered",
     "quietly confident",
     "an anime connoisseur",
-    "lowkey & unbothered",
-    "doing my own thing",
+    "a deep thinker",
   ];
 
-  if (!decryptedInstance) {
-    decryptedInstance = new DecryptedText(target, {
-      text: roles[0],
-      speed: 50,
-      maxIterations: 12,
-      sequential: true,
-      revealDirection: "center",
-      className: "revealed",
-      encryptedClassName: "encrypted",
-      onComplete: () => {
-        setTimeout(() => {
-          currentRoleIndex = (currentRoleIndex + 1) % roles.length;
-          decryptedInstance.setText(roles[currentRoleIndex]);
-          decryptedInstance.start();
-        }, 2500); // Wait before next role
-      },
+  if (!textTypeInstance) {
+    // Hide the existing static blinking cursor if present to avoid double cursors
+    const staticCursor = document.querySelector(".typewriter-cursor");
+    if (staticCursor) {
+      staticCursor.style.display = "none";
+    }
+
+    textTypeInstance = new TextType(target, {
+      text: roles,
+      typingSpeed: 60,
+      deletingSpeed: 35,
+      pauseDuration: 1800,
+      initialDelay: 150, // Starts legacy styling slightly after first line
+      loop: true,
+      showCursor: true,
+      cursorCharacter: "|",
+      cursorBlinkDuration: 0.6,
+      className: "gradient-text text-role",
     });
-    decryptedInstance.start();
   }
 }
 
@@ -86,7 +87,10 @@ function initDecryptedRoles() {
 function applyData(data) {
   // Page & Logo title
   document.title = `${data.name} | Creator Profile`;
-  document.getElementById("profile-display-name").textContent = data.name;
+  const nameEl = document.getElementById("profile-display-name");
+  if (nameEl) {
+    nameEl.textContent = data.name;
+  }
 
   // Set logo to first word of her name (ignoring special symbols)
   const firstWord = (data.name.match(/[a-zA-Z]+/)?.[0]) || "Nayma";
@@ -219,6 +223,53 @@ function openAdmin() {
 
 function closeAdmin() {
   document.getElementById("admin-modal").classList.remove("open");
+}
+
+function copyEmailToClipboard() {
+  const emailText = "naymaisrat2416@gmail.com";
+  
+  const finishFeedback = (success) => {
+    const btn = document.getElementById("copy-email-btn");
+    if (!btn) return;
+    if (success) {
+      btn.innerHTML = `Copied! ✓`;
+      btn.style.color = "var(--poki-aqua)";
+    } else {
+      btn.innerHTML = `Failed to copy ❌`;
+      btn.style.color = "var(--poki-pink)";
+    }
+    setTimeout(() => {
+      btn.innerHTML = `naymaisrat2416@gmail.com`;
+      btn.style.color = "";
+    }, 2000);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(emailText)
+      .then(() => finishFeedback(true))
+      .catch(() => fallbackCopy(emailText, finishFeedback));
+  } else {
+    fallbackCopy(emailText, finishFeedback);
+  }
+}
+
+function fallbackCopy(text, callback) {
+  const textArea = document.createElement("textarea");
+  textArea.value = text;
+  textArea.style.position = "fixed";
+  textArea.style.top = "0";
+  textArea.style.left = "0";
+  textArea.style.opacity = "0";
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+  try {
+    const successful = document.execCommand("copy");
+    callback(successful);
+  } catch (err) {
+    callback(false);
+  }
+  document.body.removeChild(textArea);
 }
 
 function checkPassword() {
